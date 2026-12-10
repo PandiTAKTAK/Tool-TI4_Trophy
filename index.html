@@ -914,7 +914,7 @@ function pyRandom(seed) {
 }
 /* The live table tracker (Tool-TI4_Tracker). A draft opens there as
    /new#<base64url JSON> with each player's offered factions. */
-const TRACKER_URL = 'https://taktak-ti4.web.app';
+const TRACKER_URL = 'https://ti4.taktak.co.uk';
 function trackerLink(draftPlayers, withPok, withCodex){
   const payload = {v:1, pok:withPok?1:0, codex:withCodex?1:0, players:draftPlayers};
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))

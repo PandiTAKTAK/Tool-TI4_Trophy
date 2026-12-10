@@ -264,6 +264,7 @@ select option{background:var(--panel-2);color:var(--text)}
 .seed-display span{font-family:var(--display);color:var(--gold-light);letter-spacing:.08em}
 .ti4-link{font-size:.9rem;font-weight:500;color:var(--holo);text-decoration:none;display:inline-block;margin-top:.7rem}
 .ti4-link:hover{color:#bfeaff;text-decoration:underline}
+.tracker-link{text-decoration:none;margin-top:.4rem}
 
 /* PLAQUE GEN */
 .gen-panel{--cut:14px;--frame-bg:linear-gradient(180deg,var(--panel-2),var(--panel));padding:1.5rem;margin-bottom:1.5rem}
@@ -911,6 +912,15 @@ function pyRandom(seed) {
 	}
   };
 }
+/* The live table tracker (Tool-TI4_Tracker). A draft opens there as
+   /new#<base64url JSON> with each player's offered factions. */
+const TRACKER_URL = 'https://ti4.taktak.co.uk';
+function trackerLink(draftPlayers, withPok, withCodex){
+  const payload = {v:1, pok:withPok?1:0, codex:withCodex?1:0, players:draftPlayers};
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return TRACKER_URL+'/new#'+b64;
+}
 /* Player accent colours borrowed from the eight strategy cards */
 const STRATEGY_COLOURS=['#d8412f','#ea8a2a','#e6c33a','#3da35a','#2aa69a','#3d7fd3','#3150b3','#7c4cb8'];
 function runDraft(){
@@ -937,10 +947,12 @@ function runDraft(){
   const speakerIdx=withSpeaker?Math.floor(rng.random()*players):-1;
   let html=`<div class="divider"></div><div class="section-title">Draft Results</div>
     <div class="seed-display">Seed: <span>${seed}</span></div><br>`;
+  const draftPlayers=[];
   for(let i=0;i<players;i++){
     const name=names[i]||'Player '+(i+1);
     const picks=shuffled.slice(i*choices,(i+1)*choices);
     const isSpeaker=speakerIdx===i;
+    draftPlayers.push({name, picks:picks.map(f=>FACTIONS[f].slug), speaker:isSpeaker});
     const url='https://ti4.basicallyfine.com/factions/'+picks.map(f=>FACTIONS[f].slug).join(',')+';ti-c3';
     html+=`<div class="player-card${isSpeaker?' speaker':''}" style="--accent:${STRATEGY_COLOURS[i%STRATEGY_COLOURS.length]}">
       <div class="player-header">
@@ -955,6 +967,7 @@ function runDraft(){
       <a class="ti4-link" href="${url}" target="_blank">&#10132; View picks on basicallyfine.com</a>
     </div>`;
   }
+  html+=`<div class="btn-row"><a class="btn btn-primary tracker-link" href="${trackerLink(draftPlayers,withPok,withCodex)}" target="_blank">Start game in tracker</a></div>`;
   res.innerHTML=html;
 }
 
